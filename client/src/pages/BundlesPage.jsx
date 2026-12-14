@@ -1,0 +1,7 @@
+import { useEffect, useState } from 'react'
+import { api, formatPrice, imageUrl } from '../lib/api'
+export default function BundlesPage({products}){
+ const [bundles,setBundles]=useState([]);const [error,setError]=useState('')
+ useEffect(()=>{api('/api/bundles?limit=100').then((result)=>setBundles(result.data||[])).catch((reason)=>setError(reason.message))},[])
+ return <main className="page-shell bundles-page"><span className="eyebrow">THOUGHTFULLY PUT TOGETHER</span><h1>Bundles</h1><p className="collections-intro">Discover considered sets and easy outfit pairings.</p>{error&&<p className="api-inline-error">{error}</p>}{bundles.length?<div className="collection-index-grid">{bundles.map((bundle)=><a className="collection-index-card" href={`/bundles/${bundle.slug||bundle._id}`} key={bundle._id}><img src={imageUrl(bundle.images?.[0])} alt={bundle.name}/><span><small>THE MODIMAL EDIT</small><strong>{bundle.name}</strong><b>{formatPrice(bundle.price)} · Explore</b></span></a>)}</div>:<div className="product-grid grid-4">{products.filter((product)=>product.collections?.includes('matching-set')).map((product)=><article className="product-card" key={product._id}><a className="product-image" href={`/products/${product.slug}`}><img src={imageUrl(product.images?.[0])} alt={product.name}/></a><div className="product-info"><a className="product-name" href={`/products/${product.slug}`}>{product.name}</a><span>{formatPrice(product.finalPrice??product.price)}</span></div></article>)}</div>}</main>
+}
